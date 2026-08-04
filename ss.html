@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduResult ERP | Multi-Role Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .sidebar-active { @apply bg-white/10 text-white border-l-4 border-blue-500; }
+        .card-animate { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-animate:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 min-h-screen flex">
+
+    <!-- 1. LOGIN SYSTEM (Full Screen Overlay) -->
+    <div id="login-screen" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-6">
+        <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 bg-white rounded-[40px] overflow-hidden shadow-2xl">
+            <div class="bg-blue-600 p-12 text-white flex flex-col justify-between">
+                <div>
+                    <div class="bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center mb-6"><i data-lucide="graduation-cap"></i></div>
+                    <h1 class="text-3xl font-bold">EduResult <br>Enterprise ERP</h1>
+                    <p class="text-blue-100 mt-4 text-sm leading-relaxed">Centralized academic management for modern universities. Secure, fast, and transparent.</p>
+                </div>
+                <p class="text-xs text-blue-200">© 2024 University Systems Group</p>
+            </div>
+            <div class="p-12">
+                <h2 class="text-2xl font-bold mb-2">System Login</h2>
+                <p class="text-slate-400 text-sm mb-8">Please select your role to proceed to your dashboard.</p>
+                <div class="space-y-3">
+                    <button onclick="initApp('admin')" class="w-full flex items-center gap-4 p-4 border rounded-2xl hover:border-blue-600 hover:bg-blue-50 transition group">
+                        <div class="p-2 bg-slate-100 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                        <span class="font-bold">Administrator</span>
+                    </button>
+                    <button onclick="initApp('teacher')" class="w-full flex items-center gap-4 p-4 border rounded-2xl hover:border-blue-600 hover:bg-blue-50 transition group">
+                        <div class="p-2 bg-slate-100 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition"><i data-lucide="presentation" class="w-5 h-5"></i></div>
+                        <span class="font-bold">Faculty Member</span>
+                    </button>
+                    <button onclick="initApp('student')" class="w-full flex items-center gap-4 p-4 border rounded-2xl hover:border-blue-600 hover:bg-blue-50 transition group">
+                        <div class="p-2 bg-slate-100 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition"><i data-lucide="user" class="w-5 h-5"></i></div>
+                        <span class="font-bold">Student Portal</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SHARED SIDEBAR (Content dynamic based on role) -->
+    <aside id="app-sidebar" class="hidden w-72 bg-slate-900 text-slate-400 flex-col fixed inset-y-0 z-50 no-print">
+        <div class="p-8 flex items-center gap-3 border-b border-white/5">
+            <div class="bg-blue-600 p-2 rounded-lg text-white shadow-lg shadow-blue-500/30"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+            <span class="text-lg font-bold text-white tracking-tight">University<span class="text-blue-500">Hub</span></span>
+        </div>
+        
+        <nav id="nav-container" class="flex-1 px-4 py-6 space-y-2">
+            <!-- Dynamic Sidebar items go here -->
+        </nav>
+
+        <div class="p-6 border-t border-white/5">
+            <button onclick="location.reload()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition">
+                <i data-lucide="log-out" class="w-5 h-5"></i> <span class="font-bold">Log Out</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- 3. MAIN CONTENT STAGE -->
+    <main id="app-main" class="hidden flex-1 ml-72 min-h-screen">
+        <!-- Header -->
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 px-10 flex justify-between items-center no-print">
+            <div>
+                <h2 id="page-title" class="text-xl font-bold text-slate-800">Dashboard</h2>
+                <p id="page-subtitle" class="text-xs text-slate-400 font-medium uppercase tracking-widest">Academic Overview</p>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="text-right">
+                    <p id="user-display-name" class="text-sm font-bold">User Name</p>
+                    <p id="user-display-role" class="text-[10px] font-black text-blue-600 uppercase">Role</p>
+                </div>
+                <div class="w-10 h-10 bg-slate-100 rounded-full border border-slate-200 flex items-center justify-center text-slate-400">
+                    <i data-lucide="user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Page Container -->
+        <div id="content-area" class="p-10 max-w-7xl mx-auto">
+            <!-- Content will be injected here via JavaScript based on role -->
+        </div>
+    </main>
+
+    <!-- 4. MODALS (Global) -->
+    <div id="modal-container" class="hidden fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-6">
+        <!-- Dynamic Modals injected here -->
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA & STATE
+        // ==========================================
+        let currentRole = '';
+        let db = JSON.parse(localStorage.getItem('universityERP_DB')) || [
+            { roll: "CS101", name: "Alice Johnson", dept: "Computer Science", attendance: 85, cgpa: 9.2, sems: {"Sem 1": {math: 90, phy: 85, gpa: 8.75}} },
+            { roll: "ME204", name: "Bob Smith", dept: "Mechanical Eng.", attendance: 65, cgpa: 7.4, sems: {"Sem 1": {math: 70, phy: 72, gpa: 7.1}} }
+        ];
+
+        function sync() { localStorage.setItem('universityERP_DB', JSON.stringify(db)); }
+
+        // ==========================================
+        // APP INITIALIZATION
+        // ==========================================
+        function initApp(role) {
+            currentRole = role;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-sidebar').classList.remove('hidden');
+            document.getElementById('app-main').classList.remove('hidden');
+            
+            document.getElementById('user-display-role').innerText = role + " Access";
+            document.getElementById('user-display-name').innerText = role.toUpperCase();
+
+            renderSidebar();
+            loadDashboard();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // SIDEBAR ENGINE
+        // ==========================================
+        function renderSidebar() {
+            const nav = document.getElementById('nav-container');
+            let menu = '';
+
+            if(currentRole === 'admin') {
+                menu = `
+                    <button onclick="loadDashboard()" class="sidebar-active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition"><i data-lucide="layout-grid" class="w-5 h-5"></i> Admin Dashboard</button>
+                    <button onclick="loadSection('students')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i data-lucide="users" class="w-5 h-5"></i> Manage Students</button>
+                    <button onclick="loadSection('system')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i data-lucide="settings" class="w-5 h-5"></i> System Logs</button>
+                `;
+            } else if(currentRole === 'teacher') {
+                menu = `
+                    <button onclick="loadDashboard()" class="sidebar-active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition"><i data-lucide="book-open" class="w-5 h-5"></i> Faculty Hub</button>
+                    <button onclick="loadSection('attendance')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i data-lucide="check-square" class="w-5 h-5"></i> Attendance marking</button>
+                    <button onclick="loadSection('grading')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i data-lucide="edit-3" class="w-5 h-5"></i> Enter Grades</button>
+                `;
+            } else {
+                menu = `
+                    <button onclick="loadDashboard()" class="sidebar-active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition"><i data-lucide="user-circle" class="w-5 h-5"></i> My Profile</button>
+                    <button onclick="loadSection('transcript')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i data-lucide="file-text" class="w-5 h-5"></i> Exam Results</button>
+                `;
+            }
+            nav.innerHTML = menu;
+        }
+
+        // ==========================================
+        // CONTENT ENGINE
+        // ==========================================
+        function loadDashboard() {
+            const container = document.getElementById('content-area');
+            document.getElementById('page-title').innerText = "System Overview";
+            
+            if(currentRole === 'admin') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                        <div class="bg-white p-8 rounded-[32px] border border-slate-200 card-animate"><p class="text-slate-400 text-xs font-bold uppercase mb-2">Total Students</p><h3 class="text-3xl font-black">${db.length}</h3></div>
+                        <div class="bg-white p-8 rounded-[32px] border border-slate-200 card-animate"><p class="text-slate-400 text-xs font-bold uppercase mb-2">Faculty</p><h3 class="text-3xl font-black">12</h3></div>
+                        <div class="bg-white p-8 rounded-[32px] border border-slate-200 card-animate"><p class="text-slate-400 text-xs font-bold uppercase mb-2">Avg Attendance</p><h3 class="text-3xl font-black text-emerald-500">82%</h3></div>
+                        <div class="bg-white p-8 rounded-[32px] border border-slate-200 card-animate"><p class="text-slate-400 text-xs font-bold uppercase mb-2">Active Exams</p><h3 class="text-3xl font-black text-blue-600">04</h3></div>
+                    </div>
+                    <div class="bg-white rounded-[32px] border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="p-6 border-b flex justify-between items-center"><h4 class="font-bold">Recent Student Registrations</h4> <button class="text-blue-600 text-xs font-bold">VIEW ALL</button></div>
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase"><tr><th class="p-6">Roll No</th><th class="p-6">Name</th><th class="p-6">Department</th></tr></thead>
+                            <tbody>${db.map(s => `<tr class="border-t"> <td class="p-6 font-mono font-bold text-blue-600">${s.roll}</td> <td class="p-6 font-bold">${s.name}</td> <td class="p-6 text-slate-500">${s.dept}</td> </tr>`).join('')}</tbody>
+                        </table>
+                    </div>
+                `;
+            } else if(currentRole === 'teacher') {
+                container.innerHTML = `
+                    <div class="bg-emerald-600 p-10 rounded-[40px] text-white flex justify-between items-center mb-10">
+                        <div><h2 class="text-3xl font-bold">Good Morning, Professor</h2><p class="opacity-80">You have 3 classes today. 12 results are pending approval.</p></div>
+                        <i data-lucide="calendar" class="w-16 h-16 opacity-20"></i>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="bg-white p-8 rounded-[40px] border border-slate-200 card-animate text-center cursor-pointer" onclick="loadSection('attendance')">
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4"><i data-lucide="check-square"></i></div>
+                            <h4 class="font-bold text-lg">Quick Attendance</h4>
+                            <p class="text-slate-400 text-sm">Mark attendance for today's labs</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-[40px] border border-slate-200 card-animate text-center cursor-pointer" onclick="loadSection('grading')">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4"><i data-lucide="file-edit"></i></div>
+                            <h4 class="font-bold text-lg">Result Entry</h4>
+                            <p class="text-slate-400 text-sm">Upload semester end scores</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const s = db[0]; // Simulation for specific student
+                container.innerHTML = `
+                    <div class="flex gap-10">
+                        <div class="flex-1 space-y-8">
+                            <div class="bg-white p-8 rounded-[40px] border border-slate-200 flex items-center gap-6">
+                                <img src="https://ui-avatars.com/api/?name=${s.name}" class="w-24 h-24 rounded-[32px]">
+                                <div><h2 class="text-3xl font-black text-slate-800">${s.name}</h2><p class="text-slate-400 font-bold">${s.roll} | ${s.dept}</p></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="bg-indigo-600 p-8 rounded-[40px] text-white">
+                                    <p class="text-xs font-bold uppercase opacity-60">Current CGPA</p>
+                                    <h3 class="text-5xl font-black mt-2">${s.cgpa}</h3>
+                                    <p class="mt-4 text-xs bg-white/20 inline-block px-3 py-1 rounded-full">Top 5% of Department</p>
+                                </div>
+                                <div class="bg-white p-8 rounded-[40px] border border-slate-200">
+                                    <p class="text-xs font-bold uppercase text-slate-400">Attendance Reliability</p>
+                                    <h3 class="text-5xl font-black mt-2 text-slate-800">${s.attendance}%</h3>
+                                    <div class="w-full h-2 bg-slate-100 rounded-full mt-6 overflow-hidden"><div class="h-full bg-emerald-500" style="width: ${s.attendance}%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-80 space-y-6">
+                            <div class="bg-slate-900 p-8 rounded-[40px] text-white">
+                                <h4 class="font-bold mb-4">Exam Schedule</h4>
+                                <div class="space-y-4">
+                                    <div class="border-l-2 border-blue-500 pl-4 py-1"><p class="text-xs font-bold">Discrete Maths</p><p class="text-[10px] opacity-50">Tomorrow, 10:00 AM</p></div>
+                                    <div class="border-l-2 border-slate-700 pl-4 py-1"><p class="text-xs font-bold">Computer Networks</p><p class="text-[10px] opacity-50">Friday, 02:00 PM</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function loadSection(id) {
+            const container = document.getElementById('content-area');
+            document.getElementById('page-title').innerText = id.toUpperCase();
+
+            if(id === 'grading') {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-[40px] border border-slate-200 max-w-2xl mx-auto shadow-xl">
+                        <h3 class="text-2xl font-bold mb-8">Semester Result Portal</h3>
+                        <div class="space-y-6">
+                            <select id="grade-roll" class="w-full p-4 bg-slate-50 border rounded-2xl outline-none">${db.map(s => `<option value="${s.roll}">${s.name}</option>`).join('')}</select>
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="number" id="m1" placeholder="Internal (30)" class="w-full p-4 border rounded-2xl">
+                                <input type="number" id="m2" placeholder="External (70)" class="w-full p-4 border rounded-2xl">
+                            </div>
+                            <button onclick="saveResult()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-200">Publish Grade</button>
+                        </div>
+                    </div>
+                `;
+            } else if (id === 'attendance') {
+                container.innerHTML = `
+                    <div class="bg-white rounded-[32px] border border-slate-200 overflow-hidden">
+                        <div class="p-6 bg-slate-50 border-b flex justify-between"><h4 class="font-bold">Roll Call Sheet</h4> <span class="text-xs font-bold text-slate-400">MAY 2024</span></div>
+                        <div class="p-4">${db.map(s => `<div class="flex items-center justify-between p-4 border-b"> <div><p class="font-bold">${s.name}</p><p class="text-[10px] text-slate-400">${s.roll}</p></div> <div class="flex gap-2"> <button onclick="markAtt('${s.roll}', 'P')" class="bg-emerald-100 text-emerald-600 px-4 py-1 rounded-lg text-xs font-bold">PRESENT</button> <button onclick="markAtt('${s.roll}', 'A')" class="bg-red-100 text-red-600 px-4 py-1 rounded-lg text-xs font-bold">ABSENT</button> </div> </div>`).join('')}</div>
+                    </div>
+                `;
+            } else if (id === 'transcript') {
+                const s = db[0];
+                container.innerHTML = `
+                    <div class="bg-white p-16 rounded-[40px] shadow-2xl border-t-[12px] border-blue-600 no-print max-w-4xl mx-auto text-center">
+                        <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center text-blue-600 mx-auto mb-6"><i data-lucide="award" class="w-10 h-10"></i></div>
+                        <h2 class="text-3xl font-black mb-2 text-slate-900">Transcript for ${s.name}</h2>
+                        <p class="text-slate-400 mb-8 font-medium">Download your digital signed marksheet below.</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="window.print()" class="bg-slate-900 text-white p-5 rounded-3xl font-bold flex items-center justify-center gap-3"><i data-lucide="printer"></i> PRINT TRANSCRIPT</button>
+                            <button class="bg-blue-50 text-blue-600 p-5 rounded-3xl font-bold flex items-center justify-center gap-3"><i data-lucide="download"></i> SAVE AS PDF</button>
+                        </div>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // Logic Helpers
+        function saveResult() { alert("Grades saved in secure database!"); loadDashboard(); }
+        function markAtt(roll, status) { alert(`Marked ${status} for ${roll}`); }
+    </script>
+</body>
+</html>

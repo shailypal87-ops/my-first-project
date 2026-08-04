@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduScore | College Result Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="graduation-cap" class="text-blue-600 w-8 h-8"></i>
+                    <span class="text-xl font-bold tracking-tight text-slate-800">EduScore</span>
+                </div>
+                <div class="hidden md:flex space-x-8 font-medium">
+                    <a href="#" class="text-blue-600">Home</a>
+                    <a href="#search" class="hover:text-blue-600 transition">Check Result</a>
+                    <a href="#" class="hover:text-blue-600 transition">Admin Login</a>
+                </div>
+                <button class="bg-blue-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-200">
+                    Student Portal
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative py-16 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <h1 class="text-5xl md:text-6xl font-extrabold leading-tight text-slate-900 mb-6">
+                    Manage Results <br>
+                    <span class="text-blue-600">With Precision.</span>
+                </h1>
+                <p class="text-lg text-slate-600 mb-8 max-w-lg">
+                    A centralized platform for students to view their academic performance and for administrators to manage grades effortlessly.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#search" class="bg-slate-900 text-white px-8 py-3 rounded-lg font-medium hover:bg-slate-800 transition">Get Started</a>
+                    <button class="border border-slate-300 px-8 py-3 rounded-lg font-medium hover:bg-slate-50 transition">Learn More</button>
+                </div>
+            </div>
+            <div class="md:w-1/2 relative">
+                <div class="w-full h-64 bg-blue-100 rounded-3xl rotate-3 absolute -z-10"></div>
+                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80" 
+                     alt="Education" class="rounded-3xl shadow-2xl">
+            </div>
+        </div>
+    </header>
+
+    <!-- Result Search Section -->
+    <section id="search" class="py-20 bg-slate-50">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 text-center">
+                <h2 class="text-3xl font-bold mb-2">Check Your Semester Result</h2>
+                <p class="text-slate-500 mb-8">Enter your credentials below to fetch your marksheet.</p>
+                
+                <form id="resultForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="rollNo" placeholder="Roll Number (e.g. 101)" required
+                               class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                        <select id="semester" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option>Semester 1</option>
+                            <option>Semester 2</option>
+                            <option>Semester 3</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2">
+                        <i data-lucide="search" class="w-5 h-5"></i> View Result
+                    </button>
+                </form>
+            </div>
+
+            <!-- Result Display (Hidden by default) -->
+            <div id="resultDisplay" class="hidden mt-10 bg-white rounded-2xl shadow-2xl overflow-hidden border border-blue-100">
+                <div class="bg-blue-600 p-6 text-white flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-bold" id="studentName">John Doe</h3>
+                        <p class="opacity-80" id="displayRoll">Roll No: 101</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm uppercase tracking-wider">Status</p>
+                        <span class="bg-green-400 text-green-900 px-3 py-1 rounded-full text-xs font-bold">PASSED</span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-slate-200">
+                                <th class="py-3 font-semibold">Subject</th>
+                                <th class="py-3 font-semibold text-center">Max Marks</th>
+                                <th class="py-3 font-semibold text-center">Obtained</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksBody">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                    <div class="mt-6 flex justify-between items-center pt-6 border-t border-slate-200">
+                        <div class="text-2xl font-bold text-slate-800">Total GPA: <span id="gpa" class="text-blue-600">3.8</span></div>
+                        <button onclick="window.print()" class="text-blue-600 flex items-center gap-1 font-medium hover:underline">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center items-center gap-2 mb-4 text-white">
+                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                <span class="text-xl font-bold">EduScore</span>
+            </div>
+            <p>© 2023 University Result Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Mock Data
+        const mockData = {
+            "101": { name: "Arjun Sharma", marks: [ {s: "Mathematics", m: 85}, {s: "Physics", m: 78}, {s: "Computer Science", m: 92} ], gpa: "3.85" },
+            "102": { name: "Sneha Reddy", marks: [ {s: "Mathematics", m: 90}, {s: "Physics", m: 88}, {s: "Computer Science", m: 95} ], gpa: "3.95" }
+        };
+
+        // Form Handling
+        document.getElementById('resultForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const roll = document.getElementById('rollNo').value;
+            const display = document.getElementById('resultDisplay');
+            
+            if(mockData[roll]) {
+                const student = mockData[roll];
+                document.getElementById('studentName').innerText = student.name;
+                document.getElementById('displayRoll').innerText = "Roll No: " + roll;
+                document.getElementById('gpa').innerText = student.gpa;
+                
+                let html = '';
+                student.marks.forEach(item => {
+                    html += `<tr class="border-b border-slate-50 hover:bg-slate-50">
+                                <td class="py-4 text-slate-700">${item.s}</td>
+                                <td class="py-4 text-center">100</td>
+                                <td class="py-4 text-center font-semibold text-blue-600">${item.m}</td>
+                             </tr>`;
+                });
+                document.getElementById('marksBody').innerHTML = html;
+                
+                display.classList.remove('hidden');
+                display.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert("Student record not found! Try Roll No: 101 or 102");
+            }
+        });
+    </script>
+</body>
+</html>
